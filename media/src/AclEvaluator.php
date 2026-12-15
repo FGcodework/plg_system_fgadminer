@@ -25,7 +25,8 @@ class AclEvaluator
      * @param array<int,int> $parentOf     Map group_id => parent_id for the WHOLE group tree.
      * @param array<string,int> $coreAdminRules Map group_id (as string key) => 0/1,
      *                                      exactly in the format from #__assets.rules['core.admin'].
-     * @param int          $maxDepth       Safeguard against an infinite loop on corrupted data.
+     * @param int          $maxDepth       Maximum length of one ancestor chain. Exceeding it, or a
+     *                                      cycle in the tree, makes the result false (fail closed).
      */
     public static function isSuperUser(
         array $userGroupIds,
@@ -42,11 +43,28 @@ class AclEvaluator
         foreach ($userGroupIds as $gid) {
             $current = $gid;
             $depth   = 0;
+            $visited = [];
 
-            while ($current !== null && $depth < $maxDepth) {
+            while ($current !== null) {
+                // Fail closed: a cycle in the group hierarchy, or a chain
+                // longer than $maxDepth, means ancestors that were never
+                // examined — one of them could hold an explicit deny, which
+                // beats any allow found so far. Answering from a partial set
+                // could wrongly grant access.
+                if (isset($visited[$current]) || $depth >= $maxDepth) {
+                    return false;
+                }
+
+                $visited[$current]         = true;
                 $fullIdentitySet[$current] = true;
-                $current = $parentOf[$current] ?? null;
+                $current                   = $parentOf[$current] ?? null;
                 $depth++;
+
+                // The root group has parent_id 0, which is not a group but
+                // the end of the chain (it must not count towards the depth).
+                if ($current !== null && (int) $current === 0) {
+                    $current = null;
+                }
             }
         }
 

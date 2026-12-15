@@ -7,6 +7,19 @@ Entries marked **Security** are the ones worth reading before upgrading from an
 older release. Most of the security findings in 2.8.x–2.9.x came from a
 third-party review.
 
+## 3.0.6
+- **Security (low/medium, manual ACL fallback only): fail closed on deep or
+  cyclic group trees.** `AclEvaluator::isSuperUser()` stopped walking the
+  ancestors after `maxDepth` (50) and then evaluated the partial set, so an
+  explicit *deny* further up could be missed and an *allow* wrongly granted
+  (reproduced: allow on the user's group, deny at level 60 → `true`; same for
+  a cycle in the tree). Now exceeding the limit, or revisiting a group within
+  one chain, returns `false`. The root's `parent_id` 0 is treated as the end
+  of the chain and does not count towards the depth. Only the fallback used
+  when `Access::check()` throws is affected; the primary path is Joomla's own
+  implementation. Tests added (limit exceeded, exactly at the limit, one
+  above, cycle, self-parent, shared ancestors).
+
 ## 3.0.5
 - **Security (medium): blocked users are refused immediately.** None of the
   three authentication paths (fast-path token, Joomla framework identity,

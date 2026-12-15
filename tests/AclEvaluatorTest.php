@@ -106,4 +106,60 @@ final class AclEvaluatorTest extends TestCase
             AclEvaluator::isSuperUser([8], $this->defaultParentTree(), [])
         );
     }
+
+    /** Linear chain of $length groups: 1 <- 2 <- ... <- $length (group 1 is the root, parent 0). */
+    private function chain(int $length): array
+    {
+        $tree = [1 => 0];
+        for ($i = 2; $i <= $length; $i++) {
+            $tree[$i] = $i - 1;
+        }
+
+        return $tree;
+    }
+
+    public function testDenyBeyondMaxDepthFailsClosed(): void
+    {
+        // The user's group (60) has an explicit allow, the root (1) sits more
+        // than 50 levels above and holds an explicit deny that is never reached.
+        self::assertFalse(
+            AclEvaluator::isSuperUser([60], $this->chain(60), ['60' => 1, '1' => 0], 50)
+        );
+    }
+
+    public function testChainExactlyAtMaxDepthIsStillEvaluated(): void
+    {
+        // 50 groups in the chain with limit 50: everything is examined.
+        self::assertTrue(
+            AclEvaluator::isSuperUser([50], $this->chain(50), ['50' => 1], 50)
+        );
+        self::assertFalse(
+            AclEvaluator::isSuperUser([50], $this->chain(50), ['50' => 1, '1' => 0], 50)
+        );
+    }
+
+    public function testChainOneAboveMaxDepthFailsClosed(): void
+    {
+        self::assertFalse(
+            AclEvaluator::isSuperUser([51], $this->chain(51), ['51' => 1], 50)
+        );
+    }
+
+    public function testCycleInGroupTreeFailsClosed(): void
+    {
+        self::assertFalse(
+            AclEvaluator::isSuperUser([2], [2 => 3, 3 => 2], ['2' => 1])
+        );
+        self::assertFalse(
+            AclEvaluator::isSuperUser([2], [2 => 2], ['2' => 1])
+        );
+    }
+
+    public function testSharedAncestorsAcrossGroupsAreNotACycle(): void
+    {
+        // Two groups sharing the same ancestors must not look like a cycle.
+        self::assertTrue(
+            AclEvaluator::isSuperUser([8, 6], $this->defaultParentTree(), ['8' => 1])
+        );
+    }
 }
