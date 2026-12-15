@@ -7,6 +7,17 @@ Entries marked **Security** are the ones worth reading before upgrading from an
 older release. Most of the security findings in 2.8.x–2.9.x came from a
 third-party review.
 
+## 3.0.11
+- **Security (Windows, hardening):** uninstall cleanup of `media/fgadminer`
+  no longer relies on `is_link()` alone. On Windows an NTFS junction may not be
+  reported as a link while `is_dir()` follows it, so recursive deletion could
+  have entered the junction's target. Every sub-directory must now resolve
+  (`realpath()`) to exactly `<parent>/<name>`; anything else - and a root that
+  resolves elsewhere - is treated as a link and only the link itself is
+  removed. Verified on Linux with a symlink that was deliberately hidden from
+  `is_link()` (old code deleted the target's files, new code keeps them); not
+  tested on a real Windows/NTFS junction.
+
 ## 3.0.10
 - No change to the plugin itself. New release workflow
   (`.github/workflows/release.yml`) and `tools/build-release.py`: pushing a

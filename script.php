@@ -116,6 +116,11 @@ return new class () implements ServiceProviderInterface {
                         || $mediaReal === false
                         || $real !== $mediaReal . DIRECTORY_SEPARATOR . 'fgadminer'
                     ) {
+                        // Resolves somewhere else (e.g. a Windows junction
+                        // that is_link() did not recognise): remove only the
+                        // link itself, never the target's contents.
+                        $this->removeLink($path);
+
                         return;
                     }
 
@@ -134,11 +139,25 @@ return new class () implements ServiceProviderInterface {
                     }
                 }
 
+                /**
+                 * Deletes the contents of $dir (and $dir itself) without ever
+                 * leaving it.
+                 *
+                 * is_link() is not reliable everywhere: on Windows an NTFS
+                 * junction may not be reported as a link, while is_dir()
+                 * follows it. So every sub-directory is additionally checked
+                 * by its resolved path - it must be exactly
+                 * <real path of $dir>/<entry name>. Anything that resolves
+                 * elsewhere (symlink, junction, mount point) is treated as a
+                 * link: only the link itself is removed, never its target's
+                 * contents.
+                 */
                 private function recursiveDelete(string $dir): void
                 {
-                    $items = @scandir($dir);
+                    $realDir = realpath($dir);
+                    $items   = @scandir($dir);
 
-                    if ($items === false) {
+                    if ($realDir === false || $items === false) {
                         return;
                     }
 
@@ -149,19 +168,44 @@ return new class () implements ServiceProviderInterface {
 
                         $itemPath = $dir . '/' . $item;
 
-                        // A symlink is only deleted, never recursed into
-                        // (protection against a symlink pointing outside
-                        // this folder causing something else to be deleted).
                         if (is_link($itemPath)) {
                             $this->removeLink($itemPath);
                         } elseif (is_dir($itemPath)) {
-                            $this->recursiveDelete($itemPath);
+                            if ($this->resolvesInside($itemPath, $realDir, $item)) {
+                                $this->recursiveDelete($itemPath);
+                            } else {
+                                // Junction / mount point / anything that
+                                // is not a plain child directory: remove the
+                                // link only (rmdir() fails harmlessly on a
+                                // real non-empty directory).
+                                $this->removeLink($itemPath);
+                            }
                         } else {
                             @unlink($itemPath);
                         }
                     }
 
                     @rmdir($dir);
+                }
+
+                /**
+                 * True when $path resolves to exactly <$realParent>/<$name>.
+                 * Windows paths are case-insensitive, so the comparison is
+                 * too there.
+                 */
+                private function resolvesInside(string $path, string $realParent, string $name): bool
+                {
+                    $real = realpath($path);
+
+                    if ($real === false) {
+                        return false;
+                    }
+
+                    $expected = rtrim($realParent, '/\\') . DIRECTORY_SEPARATOR . $name;
+
+                    return DIRECTORY_SEPARATOR === '\\'
+                        ? strcasecmp($real, $expected) === 0
+                        : $real === $expected;
                 }
             }
         );
