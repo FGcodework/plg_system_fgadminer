@@ -4,7 +4,7 @@
  *
  * Only the "pure" logic is tested (no DB/Joomla framework/Adminer
  * dependency) — the classes in media/src/ that contain no I/O:
- * AclEvaluator, IpMatcher, AdminerDriverResolver. The other classes
+ * AclEvaluator, IpMatcher, ClientIpResolver, AdminerDriverResolver. The other classes
  * (Authenticator, PluginSettings, AuditLogger, LanguageResolver,
  * SessionToken) have direct DB/Joomla Framework/cookie dependencies and
  * are not unit-tested here — they would require a mocked
@@ -21,4 +21,5 @@ define('_JEXEC', 1);
 
 require_once __DIR__ . '/../media/src/AclEvaluator.php';
 require_once __DIR__ . '/../media/src/IpMatcher.php';
+require_once __DIR__ . '/../media/src/ClientIpResolver.php';
 require_once __DIR__ . '/../media/src/AdminerDriverResolver.php';

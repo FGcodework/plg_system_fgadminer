@@ -7,6 +7,32 @@ Entries marked **Security** are the ones worth reading before upgrading from an
 older release. Most of the security findings in 2.8.x–2.9.x came from a
 third-party review.
 
+## 3.0.1
+- **Security (high, conditional): fix `X-Forwarded-For` handling behind a
+  reverse proxy** (found by an external review). The plugin took the
+  *leftmost* value of the header, which the client controls whenever the
+  proxy appends to the header instead of overwriting it. Example: header
+  `203.0.113.77, 192.0.2.55` (forged value first, real client second) with
+  `203.0.113.77` on the allowlist was accepted as `203.0.113.77`.
+  The chain is now walked from the **right**: addresses that match *Trusted
+  proxies* are skipped and the first untrusted address is the client. A
+  non-IP element in that walk makes the header unusable (falls back to
+  `REMOTE_ADDR`); if every hop is trusted, the leftmost one is used.
+  Single-value headers (`CF-Connecting-IP`, `X-Real-IP`, `True-Client-IP`)
+  behave as a chain of length one.
+  Affected only sites that use *Reverse proxy header* = `X-Forwarded-For`
+  **and** an IP allowlist behind a proxy that appends to the header. Direct
+  connections and the other headers were not affected.
+- New pure class `ClientIpResolver` with PHPUnit tests; the reviewer's
+  scenario was reproduced against the real `PluginSettings` class (old:
+  `203.0.113.77` allowed, new: `192.0.2.55` denied) and the unit-test cases
+  were run in a stand-alone harness (PHPUnit itself still not run).
+- README: documented the right-to-left behavior and that *Trusted proxies*
+  must list **every** proxy between the visitor and the server (e.g. both
+  Cloudflare and your own nginx), otherwise the nearest untrusted hop is
+  taken as the client.
+- CHANGELOG condensed (1799 → ~350 lines); no facts removed.
+
 ## 3.0.0
 First public GitHub release. No functional change — behaves exactly like 2.10.10.
 

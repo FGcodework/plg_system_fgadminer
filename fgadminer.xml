@@ -6,7 +6,7 @@
     <copyright>(C) 2026 Fero. Based on the Simple Adminer plugin, (C) 2013 - 2015 mediahof. All rights reserved.</copyright>
     <license>GNU General Public License version 3</license>
     <authorUrl>https://github.com/FGcodework</authorUrl>
-    <version>3.0.0</version>
+    <version>3.0.1</version>
     <php_minimum>8.1</php_minimum>
     <description>PLG_SYSTEM_FGADMINER_XML_DESCRIPTION</description>
     <scriptfile>script.php</scriptfile>

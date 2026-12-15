@@ -142,19 +142,10 @@ class PluginSettings
             return $this->resolvedClientIp = $remoteAddr;
         }
 
-        // X-Forwarded-For can be a string "client, proxy1, proxy2" — the
-        // leftmost value is (with a single, directly connected, trusted
-        // proxy that sets it itself) the original client.
-        $firstValue = trim(explode(',', $headerValue)[0]);
-
-        // Verify that it really looks like an IP address — the header is
-        // still input controlled by the original client before the first
-        // proxy, even if we trust that our own proxy validly OVERWROTE it.
-        if (@inet_pton($firstValue) === false) {
-            return $this->resolvedClientIp = $remoteAddr;
-        }
-
-        return $this->resolvedClientIp = $firstValue;
+        // X-Forwarded-For is a chain "client-supplied..., real-client,
+        // proxy1": walk it from the right and take the first address that
+        // is not one of our trusted proxies (see ClientIpResolver).
+        return $this->resolvedClientIp = ClientIpResolver::resolve($remoteAddr, $headerValue, $trustedProxies);
     }
 
     /**

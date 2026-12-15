@@ -84,13 +84,21 @@ first.
 | **Quick Icons panel (context)** | Which Quick Icons module on the Home Dashboard gets the Adminer icon. Default `mod_quickicon` (the default / "3rd Party" panel). For another panel check the module's *Group* field. |
 | **IP Allowlist** | One IP or CIDR range per line; lines starting with `#` are ignored. Empty = no restriction. |
 | **Reverse proxy header** | Header to read the real visitor IP from (`X-Forwarded-For`, `CF-Connecting-IP`, `X-Real-IP`, `True-Client-IP`). Leave empty if there is no proxy. |
-| **Trusted proxies** | IPs/CIDR of the proxies allowed to set that header. Without this the header is ignored (it would be trivially forgeable). |
+| **Trusted proxies** | IPs/CIDR of **every** proxy between the visitor and the server that is allowed to set that header. Without this the header is ignored (it would be trivially forgeable). |
 | **Query timeout (seconds)** | Maximum runtime of a single SQL query (1–600). Empty keeps Adminer's default (2 s). |
 
 > Behind a reverse proxy, set **both** *Reverse proxy header* and *Trusted
 > proxies* before using the allowlist. Otherwise the allowlist compares
 > against the proxy's own IP, which either lets everyone in or locks everyone
 > out, including you.
+>
+> `X-Forwarded-For` is evaluated from the **right**: trusted proxies are
+> skipped and the first untrusted address is taken as the client, so values
+> forged by the visitor on the left of the chain are ignored. This means
+> *Trusted proxies* must list every proxy in the chain (for example both
+> Cloudflare and your own nginx). The single-value headers
+> (`CF-Connecting-IP`, `X-Real-IP`, `True-Client-IP`) are only as reliable as
+> the proxy that sets them — make sure it overwrites them.
 
 ## Compatibility with HTProtect
 
