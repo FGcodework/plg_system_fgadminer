@@ -92,8 +92,45 @@ return new class () implements ServiceProviderInterface {
                 {
                     $path = JPATH_ROOT . '/media/fgadminer';
 
-                    if (is_dir($path)) {
-                        $this->recursiveDelete($path);
+                    // The folder itself may be a symlink (is_dir() follows
+                    // it). Never descend into it — that would empty
+                    // whatever it points to. Only remove the link itself.
+                    if (is_link($path)) {
+                        $this->removeLink($path);
+
+                        return;
+                    }
+
+                    if (!is_dir($path)) {
+                        return;
+                    }
+
+                    // Belt and braces: the resolved path must be exactly
+                    // <real media folder>/fgadminer. (A symlinked parent
+                    // such as /media itself is fine as long as this holds.)
+                    $real      = realpath($path);
+                    $mediaReal = realpath(JPATH_ROOT . '/media');
+
+                    if (
+                        $real === false
+                        || $mediaReal === false
+                        || $real !== $mediaReal . DIRECTORY_SEPARATOR . 'fgadminer'
+                    ) {
+                        return;
+                    }
+
+                    $this->recursiveDelete($path);
+                }
+
+                /**
+                 * Removes a symlink without following it. unlink() is
+                 * enough on Unix; Windows directory symlinks/junctions need
+                 * rmdir() instead.
+                 */
+                private function removeLink(string $path): void
+                {
+                    if (!@unlink($path)) {
+                        @rmdir($path);
                     }
                 }
 
@@ -115,7 +152,9 @@ return new class () implements ServiceProviderInterface {
                         // A symlink is only deleted, never recursed into
                         // (protection against a symlink pointing outside
                         // this folder causing something else to be deleted).
-                        if (is_dir($itemPath) && !is_link($itemPath)) {
+                        if (is_link($itemPath)) {
+                            $this->removeLink($itemPath);
+                        } elseif (is_dir($itemPath)) {
                             $this->recursiveDelete($itemPath);
                         } else {
                             @unlink($itemPath);

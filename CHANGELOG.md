@@ -7,6 +7,23 @@ Entries marked **Security** are the ones worth reading before upgrading from an
 older release. Most of the security findings in 2.8.x–2.9.x came from a
 third-party review.
 
+## 3.0.3
+- **Security (high, destructive): uninstall could delete files outside the
+  plugin.** The symlink protection of 2.10.0 only covered links *inside*
+  `media/fgadminer/`. If `media/fgadminer` itself was a symlink,
+  `is_dir()` followed it and `recursiveDelete()` emptied the link target
+  (reproduced: a file in the target directory was deleted, the link stayed).
+  `script.php` now (1) removes a symlinked root without following it
+  (`unlink()`, falling back to `rmdir()` for Windows directory links),
+  (2) skips the cleanup unless `realpath()` of the folder is exactly
+  `<real media folder>/fgadminer`, and (3) checks `is_link()` before
+  `is_dir()` for every nested item. A symlinked `media` folder itself is
+  still handled normally.
+  Tested on Linux with a fixture: symlinked root, symlinked `media`, nested
+  symlink, missing folder — outside files are kept in every case.
+  **Not verified:** Windows junctions/directory symlinks and a real Joomla
+  uninstall.
+
 ## 3.0.2
 - **Security (high, configuration-dependent): strict CIDR mask validation.**
   `IpMatcher::matches()` cast the part after `/` with `(int)`, so malformed
