@@ -1,0 +1,12 @@
+parameters:
+    level: 6
+    paths:
+        - fgadminer.php
+        - media/loader.php
+        - media/fgadminer_joomla_class.php
+        - media/src
+    excludePaths:
+        # An unmodified copy of the upstream tool from adminer.org (apart from the _JEXEC guard) - not our code.
+        - media/adminer.php
+    bootstrapFiles:
+        - phpstan-bootstrap.php

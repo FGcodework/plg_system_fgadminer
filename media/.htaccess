@@ -1,0 +1,45 @@
+# FG Adminer plugin - explicit PHP execution allow, narrowed to loader.php only.
+#
+# Some security hardening components (e.g. HTProtect "Upload folder
+# hardening") write their own restrictive .htaccess into upload/media
+# folders (images, media, tmp, cache ...) that blocks PHP execution
+# entirely. This file overrides that restriction for this specific
+# folder, since Adminer's loader.php must run from here as a direct
+# HTTP request (it's the iframe src target).
+#
+# Apache applies the most specific (deepest) .htaccess for a given
+# directive, so this file takes precedence over a parent .htaccess
+# in /media/ that denies PHP execution.
+#
+# Deliberately scoped to loader.php ONLY, not every *.php file in this
+# folder - kept intentionally SIMPLE (a single FilesMatch/Require
+# pair) rather than also trying to add an explicit deny-all-else block
+# in the same file: an earlier attempt at that (a second FilesMatch
+# with a negative-lookahead regex) caused Apache to reject loader.php
+# itself with a generic 403 on at least one real hosting setup -
+# almost certainly due to how that specific Apache/LiteSpeed build
+# merges directives across multiple <FilesMatch> sections, which isn't
+# something safe to guess at without testing directly against the
+# actual server. Rather than risk repeating that mistake, this file
+# goes back to doing exactly one well-tested thing.
+#
+# This is NOT a problem in practice: adminer.php, fgadminer_joomla_class.php,
+# and every file under src/ already carry their own
+# `defined('_JEXEC') or die;` guard (enforced by PHP itself, independent
+# of web server or .htaccess support at all) - so even if this file's
+# scoped allow is the ONLY .htaccess rule in effect (no parent
+# restriction from a hardening extension), none of those other files
+# are executable in any meaningful way if requested directly. This
+# file's actual job is narrower than "deny everything else": it exists
+# purely to re-open loader.php specifically when something upstream
+# (like HTProtect) has blanket-blocked PHP in /media/.
+
+<FilesMatch "(?i)^loader\.php$">
+    <IfModule mod_authz_core.c>
+        Require all granted
+    </IfModule>
+    <IfModule !mod_authz_core.c>
+        Order deny,allow
+        Allow from all
+    </IfModule>
+</FilesMatch>

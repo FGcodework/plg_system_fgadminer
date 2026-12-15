@@ -1,0 +1,25 @@
+<?xml version="1.0"?>
+<ruleset name="plg_system_fgadminer">
+    <description>
+        PSR-12 — Joomla itself has used PSR-12 as its coding standard since
+        version 4.2 (the older "Joomla Coding Standard"/"joomla/cms-coding-standards"
+        package has been archived/abandoned since March 2024), so this is not
+        a substitute solution, but exactly what Joomla really uses today.
+    </description>
+
+    <arg name="basepath" value="."/>
+    <arg name="colors"/>
+    <arg value="p"/>
+
+    <file>fgadminer.php</file>
+    <file>media/loader.php</file>
+    <file>media/fgadminer_joomla_class.php</file>
+    <file>media/src</file>
+
+    <!-- media/adminer.php is an unmodified copy of the upstream tool from
+         adminer.org (apart from the _JEXEC guard), deliberately excluded
+         from the check - it is not our code. -->
+    <exclude-pattern>media/adminer.php</exclude-pattern>
+
+    <rule ref="PSR12"/>
+</ruleset>
