@@ -7,6 +7,28 @@ Entries marked **Security** are the ones worth reading before upgrading from an
 older release. Most of the security findings in 2.8.x–2.9.x came from a
 third-party review.
 
+## 3.0.4
+- **Security (medium): the request can no longer choose Adminer's database
+  driver.** Adminer picks its driver from `isset($_GET["pgsql"|"sqlite"|
+  "mssql"|"oracle"])`, and `loader.php` only *added* the driver key derived
+  from Joomla's `dbtype`. A request such as `loader.php?pgsql=` therefore
+  switched a MySQL site to the PostgreSQL driver (verified against the
+  bundled Adminer 6.3.2: `DRIVER` becomes `pgsql`, `sqlite`, `mssql` or
+  `oracle` for the respective parameter). Because the SSO session is keyed
+  by the configured driver, Adminer then no longer finds it and falls back to
+  its own generic login form. Requires an authorized Super User (the check
+  runs before Adminer is loaded), so no authentication bypass — but the
+  Joomla configuration must be the only thing that decides.
+  New `AdminerDriverResolver::applyDriverSelector()` removes every driver
+  selector (`server`, `pgsql`, `sqlite`, `mssql`, `oracle`) from `$_GET`
+  and then sets the configured one; `loader.php` uses it. Other Adminer
+  parameters (`db`, `select`, `username`, ...) are untouched.
+  Verified by including the real `adminer.php` with each selector in the
+  query string: before the change the `DRIVER` constant followed the
+  request, afterwards it is always the configured one. Unit tests added.
+  Reaching the generic login form was reasoned from the code, not
+  demonstrated in a browser.
+
 ## 3.0.3
 - **Security (high, destructive): uninstall could delete files outside the
   plugin.** The symlink protection of 2.10.0 only covered links *inside*

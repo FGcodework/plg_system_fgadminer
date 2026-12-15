@@ -63,4 +63,45 @@ final class AdminerDriverResolverTest extends TestCase
             'empty string'              => ['', ''],
         ];
     }
+
+    /**
+     * @dataProvider driverSelectorProvider
+     */
+    public function testApplyDriverSelectorLeavesOnlyTheConfiguredDriver(array $get, string $key, array $expected): void
+    {
+        AdminerDriverResolver::applyDriverSelector($get, $key, 'db.example.com');
+
+        self::assertSame($expected, $get);
+    }
+
+    public static function driverSelectorProvider(): array
+    {
+        return [
+            'mysql, request injects pgsql' => [
+                ['pgsql' => '', 'username' => 'x'],
+                'server',
+                ['username' => 'x', 'server' => 'db.example.com'],
+            ],
+            'pgsql, request injects sqlite/mssql/oracle/server' => [
+                ['sqlite' => '/tmp/x.db', 'mssql' => '', 'oracle' => '', 'server' => 'evil', 'db' => 'a'],
+                'pgsql',
+                ['db' => 'a', 'pgsql' => 'db.example.com'],
+            ],
+            'mssql, request carries its own host for the same driver' => [
+                ['mssql' => 'attacker.example'],
+                'mssql',
+                ['mssql' => 'db.example.com'],
+            ],
+            'empty request' => [
+                [],
+                'server',
+                ['server' => 'db.example.com'],
+            ],
+            'other Adminer parameters are kept' => [
+                ['select' => 'tbl', 'db' => 'joomla', 'ext' => 'pdo'],
+                'server',
+                ['select' => 'tbl', 'db' => 'joomla', 'ext' => 'pdo', 'server' => 'db.example.com'],
+            ],
+        ];
+    }
 }

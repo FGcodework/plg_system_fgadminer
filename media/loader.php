@@ -194,7 +194,9 @@ if ($adminerDriverKey === null) {
 
 $adminerHost = AdminerDriverResolver::normalizeHost((string) $config->host);
 
-$_GET[$adminerDriverKey] = $adminerHost;
+// Joomla's configuration alone decides the driver: drop any driver
+// selector the request itself may carry (e.g. ?pgsql=) before setting ours.
+AdminerDriverResolver::applyDriverSelector($_GET, $adminerDriverKey, $adminerHost);
 
 // Adminer calls adminer_object() from inside adminer.php — at that point
 // the Adminer class already exists, so we can safely load our extending

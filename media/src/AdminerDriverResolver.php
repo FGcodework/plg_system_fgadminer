@@ -37,6 +37,32 @@ class AdminerDriverResolver
     ];
 
     /**
+     * Every $_GET key by which Adminer 6.x selects its database driver
+     * (verified in media/adminer.php: isset($_GET["pgsql"|"sqlite"|"mssql"|
+     * "oracle"]) in turn, "server" = MySQL/MariaDB as the fallback).
+     */
+    private const DRIVER_SELECTOR_KEYS = ['server', 'pgsql', 'sqlite', 'mssql', 'oracle'];
+
+    /**
+     * Makes the Joomla configuration the ONLY thing that selects Adminer's
+     * driver: removes every driver selector from the request ($_GET), then
+     * sets the one derived from $config->dbtype. Without this, a request
+     * such as loader.php?pgsql= would make Adminer pick another driver
+     * than the one Joomla uses (and fall off the SSO session, showing its
+     * generic login form).
+     *
+     * @param array<string, mixed> $get Usually $_GET (modified in place).
+     */
+    public static function applyDriverSelector(array &$get, string $driverKey, string $host): void
+    {
+        foreach (self::DRIVER_SELECTOR_KEYS as $key) {
+            unset($get[$key]);
+        }
+
+        $get[$driverKey] = $host;
+    }
+
+    /**
      * @return string|null Adminer driver key, or null if $dbType has no
      *                      verified Adminer equivalent.
      */
