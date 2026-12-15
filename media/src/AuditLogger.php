@@ -5,11 +5,17 @@
  *
  * Access audit for Adminer — who, when, from which IP and with which
  * browser. Two levels:
- *  1) A detailed technical log of EVERY request (Adminer is a single-page
- *     app, every click inside it goes through loader.php) into a dedicated
- *     Joomla log file via Joomla\CMS\Log\Log.
+ *  1) A technical log line in a dedicated Joomla log file
+ *     (logs/fgadminer_access.php) via Joomla\CMS\Log\Log. It is written once
+ *     per FULL verification, not per request: Adminer is a single-page app
+ *     and every click goes through loader.php, but requests carrying a valid
+ *     SessionToken take the fast path and are not logged again.
+ *     SessionToken forces a new full verification (and thus a new line) at
+ *     the latest after one hour of continuous use, sooner after an idle gap
+ *     of more than 5 minutes.
  *  2) A summary entry in the native Joomla "Users → User Actions Log"
- *     (com_actionlogs), at most once per browser session.
+ *     (com_actionlogs), at most once per ACTIONLOG_INTERVAL_SECONDS
+ *     (55 minutes) for the same Joomla session.
  *
  * A logging failure never blocks access to Adminer itself.
  */
@@ -28,8 +34,8 @@ class AuditLogger
 
     /**
      * How often a summary entry may be written to the native Joomla
-     * Action Log for the same Joomla session — previously "once per
-     * session" (regardless of its length), now about once per hour.
+     * Action Log for the same Joomla session (about once per hour of use,
+     * instead of once for the whole - possibly days-long - Joomla session).
      *
      * logAccess() only runs on a FULL verification (not on the fast path),
      * and SessionToken forces one at least every MAX_AGE_SECONDS (3600) of
@@ -101,7 +107,7 @@ class AuditLogger
         $this->writeFileLog($userId, $knownUsername, $clientIp);
 
         if ($usedFrameworkAuth && $app !== null) {
-            $this->writeActionLogOncePerSession($userId, $app);
+            $this->writeActionLogThrottled($userId, $app);
         }
     }
 
@@ -132,7 +138,7 @@ class AuditLogger
     /**
      * @param object $app AdministratorApplication
      */
-    private function writeActionLogOncePerSession(int $userId, $app): void
+    private function writeActionLogThrottled(int $userId, $app): void
     {
         try {
             // The Joomla session (the same one the Authenticator already
@@ -144,9 +150,9 @@ class AuditLogger
             $session = $app->getSession();
 
             // A timestamp instead of a plain bool flag — with long-lived
-            // Joomla sessions (days/weeks) "once per session" would mean a
-            // single entry in the native Action Log for that whole time.
-            // We log again once per hour instead.
+            // Joomla sessions (days/weeks) a single flag would mean one
+            // entry in the native Action Log for that whole time. The
+            // timestamp lets us log again after ACTIONLOG_INTERVAL_SECONDS.
             $lastLoggedAt = (int) $session->get('fgadminer.actionlog_logged_at', 0);
 
             if ($lastLoggedAt > 0 && (time() - $lastLoggedAt) < self::ACTIONLOG_INTERVAL_SECONDS) {

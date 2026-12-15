@@ -152,15 +152,16 @@ class PluginSettings
 
     /**
      * SQL query timeout in whole seconds, 1–600 (the range of the settings
-     * field, enforced here as well). An empty, zero, negative or non-numeric
-     * setting leaves Adminer's own default (queryTimeout() returns 2)
-     * untouched; a value above 600 is capped at 600.
+     * field, enforced here as well). Only a plain string of digits counts:
+     * an empty, zero, decimal ("1.9"), signed, exponent ("1e3") or otherwise
+     * non-numeric setting leaves Adminer's own default (queryTimeout()
+     * returns 2) untouched; a value above 600 is capped at 600.
      */
     public function getQueryTimeoutSeconds(): ?int
     {
         $raw = trim((string) $this->getParam('query_timeout', ''));
 
-        if ($raw === '' || !is_numeric($raw)) {
+        if ($raw === '' || !ctype_digit($raw)) {
             return null;
         }
 

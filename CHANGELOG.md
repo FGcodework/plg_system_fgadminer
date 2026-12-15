@@ -7,6 +7,18 @@ Entries marked **Security** are the ones worth reading before upgrading from an
 older release. Most of the security findings in 2.8.x–2.9.x came from a
 third-party review.
 
+## 3.0.12
+- Query timeout setting is validated strictly: only a plain whole number of
+  seconds counts (1–600, larger values capped). A decimal such as `1.9`, a
+  signed or exponent form (`+5`, `1e3`) or text is now ignored (Adminer's
+  default stays) instead of being silently truncated to `1`. The settings
+  form only allows whole numbers, so this only affects hand-edited values.
+- Comments in `AuditLogger` brought in line with the actual behaviour: the
+  technical log line is written once per full verification (at the latest
+  hourly, thanks to the token's absolute lifetime), the Action Log entry at
+  most every 55 minutes. Internal method renamed
+  `writeActionLogOncePerSession()` → `writeActionLogThrottled()`.
+
 ## 3.0.11
 - **Security (Windows, hardening):** uninstall cleanup of `media/fgadminer`
   no longer relies on `is_link()` alone. On Windows an NTFS junction may not be
