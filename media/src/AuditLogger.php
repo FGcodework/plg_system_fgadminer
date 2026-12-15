@@ -220,7 +220,8 @@ class AuditLogger
     /**
      * Records a denial of access based on the Joomla identity — either the
      * visitor is not logged in at all (reason=not_logged_in), or is logged
-     * in but is not a Super User (reason=not_superuser). In BOTH cases the
+     * in but is not a Super User (reason=not_superuser), or the account is
+     * blocked in Joomla (reason=user_blocked). In ALL cases the
      * browser is DELIBERATELY sent an identical response ("Access
      * denied."), so that an attacker with a stolen/guessed session has no
      * way to tell from the response whether they hit a valid (but
@@ -229,7 +230,7 @@ class AuditLogger
      * of the reason belongs only in this internal audit log, never in the
      * response to the browser.
      *
-     * @param string      $reason   'not_logged_in' or 'not_superuser'
+     * @param string      $reason   'not_logged_in', 'not_superuser' or 'user_blocked'
      * @param string|null $clientIp The "effective" client IP from
      *                              PluginSettings::getClientIp(). Null =
      *                              fall back to the direct $_SERVER['REMOTE_ADDR'].

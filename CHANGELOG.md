@@ -7,6 +7,24 @@ Entries marked **Security** are the ones worth reading before upgrading from an
 older release. Most of the security findings in 2.8.x–2.9.x came from a
 third-party review.
 
+## 3.0.5
+- **Security (medium): blocked users are refused immediately.** None of the
+  three authentication paths (fast-path token, Joomla framework identity,
+  DB session fallback) checked `#__users.block`. A Super User blocked in
+  Joomla could keep using Adminer for as long as their session (or the
+  5-minute token) lived — whether Joomla 6 ends such sessions itself was not
+  verified, and the plugin no longer depends on it. `Authenticator` now runs
+  one primary-key query (`SELECT 1 FROM #__users WHERE id = ? AND block = 0`)
+  after any successful authentication; if it fails — or the query errors,
+  fail-closed — access is denied, the token cookie is cleared and the denial
+  is logged as `auth_denied reason=user_blocked user_id=<id>`. The browser
+  still gets the same `403 Access denied.` as for every other denial.
+  The check is a separate query rather than a JOIN with `#__session`, so one
+  place covers all three paths; the cost is one indexed lookup per request.
+  Tested the decision logic (active, blocked, missing row, non-Super-User,
+  not logged in, DB error) with a stand-in database object; the SQL itself
+  was not run against a real Joomla database.
+
 ## 3.0.4
 - **Security (medium): the request can no longer choose Adminer's database
   driver.** Adminer picks its driver from `isset($_GET["pgsql"|"sqlite"|

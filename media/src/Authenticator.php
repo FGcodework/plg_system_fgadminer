@@ -39,6 +39,7 @@ class Authenticator
     private bool $usedFastPath      = false;
     private ?string $languageTag    = null;
     private ?string $username       = null;
+    private bool $blocked           = false;
 
     /** @var \Joomla\CMS\Application\AdministratorApplication|null */
     private $app = null;
@@ -72,6 +73,64 @@ class Authenticator
      * back to the full verification as before.
      */
     public function authenticate(): void
+    {
+        $this->runAuthentication();
+        $this->enforceActiveAccount();
+    }
+
+    /**
+     * Fresh check of #__users.block for the identity every path (fast path,
+     * framework, DB fallback) ended up with. Blocking a user in Joomla does
+     * not necessarily end the user's existing sessions, and a session or
+     * token only proves who the user was, not that the account is still
+     * enabled — so a blocked Super User is refused immediately. One query on
+     * the primary key per request. Fail-closed: if the query fails, access
+     * is denied.
+     */
+    private function enforceActiveAccount(): void
+    {
+        if ($this->userId === null || !$this->isSuperUser) {
+            return;
+        }
+
+        if ($this->isUserActive($this->userId)) {
+            return;
+        }
+
+        $this->isSuperUser = false;
+        $this->blocked     = true;
+
+        try {
+            SessionToken::clear();
+        } catch (\Throwable $e) {
+            // Best effort; the token would not pass the next check anyway.
+        }
+    }
+
+    private function isUserActive(int $userId): bool
+    {
+        $db = $this->db;
+
+        try {
+            $query = $db->getQuery(true)
+                ->select('1')
+                ->from($db->quoteName('#__users'))
+                ->where($db->quoteName('id') . ' = ' . $userId)
+                ->where($db->quoteName('block') . ' = 0');
+
+            return (bool) $db->setQuery($query, 0, 1)->loadResult();
+        } catch (\Throwable $e) {
+            return false;
+        }
+    }
+
+    /** True if the identity was found but the account is blocked in Joomla. */
+    public function isBlockedUser(): bool
+    {
+        return $this->blocked;
+    }
+
+    private function runAuthentication(): void
     {
         if ($this->tryFastPath()) {
             return;

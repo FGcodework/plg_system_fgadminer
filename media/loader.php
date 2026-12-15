@@ -138,7 +138,7 @@ if ($auth->getUserId() === null) {
 }
 
 if (!$auth->isSuperUser()) {
-    $auditLogger->logAuthDenied('not_superuser', $clientIp, $auth->getUserId());
+    $auditLogger->logAuthDenied($auth->isBlockedUser() ? 'user_blocked' : 'not_superuser', $clientIp, $auth->getUserId());
     http_response_code(403);
     header('Content-Type: text/plain; charset=utf-8');
     exit('Access denied.');
