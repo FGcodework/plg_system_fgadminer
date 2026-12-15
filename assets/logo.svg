@@ -1,0 +1,111 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+
+  <defs>
+    <linearGradient id="tile" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#081D32"/><stop offset="1" stop-color="#113758"/>
+    </linearGradient>
+    <clipPath id="tileClip"><rect width="512" height="512" rx="95" ry="95"/></clipPath>
+
+    <linearGradient id="creamBody" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#F6F2EC"/><stop offset=".45" stop-color="#E4DFD8"/>
+      <stop offset="1" stop-color="#C4BFB8"/>
+    </linearGradient>
+    <linearGradient id="creamTop" x1="0.1" y1="0" x2="0.9" y2="1">
+      <stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#E6E1DA"/>
+    </linearGradient>
+    <linearGradient id="coralBody" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#FF8466"/><stop offset=".45" stop-color="#EE5C3E"/>
+      <stop offset="1" stop-color="#C8452B"/>
+    </linearGradient>
+    <linearGradient id="coralTop" x1="0.1" y1="0" x2="0.9" y2="1">
+      <stop offset="0" stop-color="#FF9B80"/><stop offset="1" stop-color="#EC5A3C"/>
+    </linearGradient>
+    <linearGradient id="coralFace" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#FF8A6B"/><stop offset=".5" stop-color="#F0603F"/>
+      <stop offset="1" stop-color="#CC472C"/>
+    </linearGradient>
+    <linearGradient id="bodyShade" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#000" stop-opacity="0.10"/>
+      <stop offset=".5" stop-color="#000" stop-opacity="0"/>
+      <stop offset="1" stop-color="#000" stop-opacity="0.16"/>
+    </linearGradient>
+    <linearGradient id="rim" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#fff" stop-opacity="0.28"/>
+      <stop offset=".12" stop-color="#fff" stop-opacity="0"/>
+      <stop offset=".9" stop-color="#000" stop-opacity="0"/>
+      <stop offset="1" stop-color="#000" stop-opacity="0.12"/>
+    </linearGradient>
+    <linearGradient id="coralDot" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#FF8A6B"/><stop offset="1" stop-color="#D84A2D"/>
+    </linearGradient>
+    <linearGradient id="creamDot" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#D9D4CC"/>
+    </linearGradient>
+
+    <!-- shadows follow the outline of the element they are applied to -->
+    <filter id="shadow" x="-20%" y="-20%" width="140%" height="160%">
+      <feDropShadow dx="0" dy="7" stdDeviation="6" flood-color="#020C18" flood-opacity="0.55"/>
+    </filter>
+    <filter id="shadowFront" x="-30%" y="-30%" width="160%" height="170%">
+      <feDropShadow dx="0" dy="8" stdDeviation="6.5" flood-color="#020C18" flood-opacity="0.65"/>
+    </filter>
+    <filter id="dotShadow" x="-100%" y="-100%" width="300%" height="300%">
+      <feDropShadow dx="0" dy="1.5" stdDeviation="1.4" flood-color="#000" flood-opacity="0.35"/>
+    </filter>
+    <!-- fine clay speckle, only inside the shape -->
+    <filter id="speckle" x="0" y="0" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency="1.1" numOctaves="2" seed="7" result="n"/>
+      <feColorMatrix in="n" type="matrix"
+        values="0 0 0 0 0.35  0 0 0 0 0.25  0 0 0 0 0.22  0 0 0 7 -4.9" result="s"/>
+      <feComposite in="s" in2="SourceGraphic" operator="in"/>
+    </filter>
+  </defs>
+
+  <g clip-path="url(#tileClip)"><rect width="512" height="512" fill="url(#tile)"/></g>
+  <g id="content" transform="translate(0.0,0.0)">
+  <g filter="url(#shadow)">
+    <path d="M140,300.0 L140,352.0 A116,34 0 0 0 372,352.0 L372,300.0 Z" fill="url(#creamBody)"/>
+    <path d="M140,300.0 L140,352.0 A116,34 0 0 0 372,352.0 L372,300.0 Z" fill="url(#bodyShade)"/>
+    <path d="M140,300.0 L140,352.0 A116,34 0 0 0 372,352.0 L372,300.0 Z" fill="url(#rim)"/>
+    <path d="M140,300.0 L140,352.0 A116,34 0 0 0 372,352.0 L372,300.0 Z" filter="url(#speckle)" opacity="0.22"/>
+    <path d="M140,300.0 A116,34 0 0 1 372,300.0 A116,34 0 0 1 140,300.0 Z" fill="url(#creamTop)"/>
+    <path d="M140,300.0 A116,34 0 0 1 372,300.0 A116,34 0 0 1 140,300.0 Z" fill="none" stroke="#fff" stroke-opacity="0.55" stroke-width="2.2" clip-path="url(#clips2)"/>
+    <g filter="url(#dotShadow)"><circle cx="178.628" cy="351.3319623400952" r="7.0" fill="url(#coralDot)"/></g>
+  </g>
+  <clipPath id="clips2"><rect x="0" y="0" width="512" height="300.0"/></clipPath>
+  <g filter="url(#shadow)">
+    <path d="M140,230.0 L140,282.0 A116,34 0 0 0 372,282.0 L372,230.0 Z" fill="url(#creamBody)"/>
+    <path d="M140,230.0 L140,282.0 A116,34 0 0 0 372,282.0 L372,230.0 Z" fill="url(#bodyShade)"/>
+    <path d="M140,230.0 L140,282.0 A116,34 0 0 0 372,282.0 L372,230.0 Z" fill="url(#rim)"/>
+    <path d="M140,230.0 L140,282.0 A116,34 0 0 0 372,282.0 L372,230.0 Z" filter="url(#speckle)" opacity="0.22"/>
+    <path d="M140,230.0 A116,34 0 0 1 372,230.0 A116,34 0 0 1 140,230.0 Z" fill="url(#creamTop)"/>
+    <path d="M140,230.0 A116,34 0 0 1 372,230.0 A116,34 0 0 1 140,230.0 Z" fill="none" stroke="#fff" stroke-opacity="0.55" stroke-width="2.2" clip-path="url(#clips1)"/>
+    <g filter="url(#dotShadow)"><circle cx="178.628" cy="281.3319623400952" r="7.0" fill="url(#coralDot)"/></g>
+  </g>
+  <clipPath id="clips1"><rect x="0" y="0" width="512" height="230.0"/></clipPath>
+  <g filter="url(#shadow)">
+    <path d="M140,160.0 L140,212.0 A116,34 0 0 0 372,212.0 L372,160.0 Z" fill="url(#creamBody)"/>
+    <path d="M140,160.0 L140,212.0 A116,34 0 0 0 372,212.0 L372,160.0 Z" fill="url(#bodyShade)"/>
+    <path d="M140,160.0 L140,212.0 A116,34 0 0 0 372,212.0 L372,160.0 Z" fill="url(#rim)"/>
+    <path d="M140,160.0 L140,212.0 A116,34 0 0 0 372,212.0 L372,160.0 Z" filter="url(#speckle)" opacity="0.22"/>
+    <path d="M140,160.0 A116,34 0 0 1 372,160.0 A116,34 0 0 1 140,160.0 Z" fill="url(#creamTop)"/>
+    <path d="M140,160.0 A116,34 0 0 1 372,160.0 A116,34 0 0 1 140,160.0 Z" fill="none" stroke="#fff" stroke-opacity="0.55" stroke-width="2.2" clip-path="url(#clips0)"/>
+    <g filter="url(#dotShadow)"><circle cx="178.628" cy="211.33196234009517" r="7.0" fill="url(#coralDot)"/></g>
+  </g>
+  <clipPath id="clips0"><rect x="0" y="0" width="512" height="160.0"/></clipPath><g transform="translate(378,372) scale(0.72) translate(-378,-372)">
+  <g filter="url(#shadowFront)">
+    <path d="M350,321.0 V297.0 A28,28 0 0 1 406,297.0 V321.0" fill="none" stroke="url(#creamBody)" stroke-width="21" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M350,321.0 V297.0 A28,28 0 0 1 406,297.0 V321.0" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="3" stroke-linecap="round"
+          transform="translate(-4,-3)" clip-path="url(#shackleClip)"/>
+    <path d="M345.0,323.0 H411.0 A26,26 0 0 1 437.0,349.0 V395.0 A26,26 0 0 1 411.0,421.0 H345.0 A26,26 0 0 1 319.0,395.0 V349.0 A26,26 0 0 1 345.0,323.0 Z" fill="url(#coralFace)"/>
+    <path d="M345.0,323.0 H411.0 A26,26 0 0 1 437.0,349.0 V395.0 A26,26 0 0 1 411.0,421.0 H345.0 A26,26 0 0 1 319.0,395.0 V349.0 A26,26 0 0 1 345.0,323.0 Z" fill="url(#bodyShade)"/>
+    <path d="M345.0,323.0 H411.0 A26,26 0 0 1 437.0,349.0 V395.0 A26,26 0 0 1 411.0,421.0 H345.0 A26,26 0 0 1 319.0,395.0 V349.0 A26,26 0 0 1 345.0,323.0 Z" fill="url(#rim)"/>
+    <path d="M345.0,323.0 H411.0 A26,26 0 0 1 437.0,349.0 V395.0 A26,26 0 0 1 411.0,421.0 H345.0 A26,26 0 0 1 319.0,395.0 V349.0 A26,26 0 0 1 345.0,323.0 Z" filter="url(#speckle)" opacity="0.22"/>
+    <path d="M345.0,323.0 H411.0 A26,26 0 0 1 437.0,349.0 V395.0 A26,26 0 0 1 411.0,421.0 H345.0 A26,26 0 0 1 319.0,395.0 V349.0 A26,26 0 0 1 345.0,323.0 Z" fill="none" stroke="#fff" stroke-opacity=".30" stroke-width="2.2" clip-path="url(#bodyTopClip)"/>
+    <path d="M378,352 a12,12 0 1 1 0,24 a12,12 0 1 1 0,-24 Z M373,372 H383 L385,398 H371 Z" fill="#fff" fill-opacity=".30" transform="translate(0,2)"/>
+    <path d="M378,352 a12,12 0 1 1 0,24 a12,12 0 1 1 0,-24 Z M373,372 H383 L385,398 H371 Z" fill="#0A2238"/>
+  </g>
+  <clipPath id="shackleClip"><rect x="0" y="0" width="512" height="321.0"/></clipPath>
+  <clipPath id="bodyTopClip"><rect x="0" y="0" width="512" height="337.0"/></clipPath></g>
+  </g>
+</svg>
