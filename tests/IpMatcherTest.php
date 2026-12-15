@@ -73,4 +73,38 @@ final class IpMatcherTest extends TestCase
         self::assertFalse(IpMatcher::matches('192.168.1.10', 'not-an-ip'));
         self::assertFalse(IpMatcher::matches('not-an-ip', '192.168.1.10'));
     }
+
+    /**
+     * @dataProvider malformedMaskProvider
+     */
+    public function testMalformedCidrMaskNeverMatches(string $entry): void
+    {
+        self::assertFalse(IpMatcher::matches('203.0.113.99', $entry));
+        self::assertFalse(IpMatcher::matches('198.51.100.10', $entry));
+    }
+
+    public static function malformedMaskProvider(): array
+    {
+        return [
+            'trailing garbage'    => ['198.51.100.10/0garbage'],
+            'empty mask'          => ['198.51.100.10/'],
+            'multiple slashes'    => ['198.51.100.10/0/24'],
+            'negative mask'       => ['198.51.100.10/-1'],
+            'plus sign'           => ['198.51.100.0/+24'],
+            'leading space'       => ['198.51.100.0/ 24'],
+            'decimal mask'        => ['198.51.100.0/24.5'],
+            'hex mask'            => ['198.51.100.0/0x18'],
+            'mask above 32 (v4)'  => ['198.51.100.0/33'],
+            'mask above 128 (v6)' => ['2001:db8::/129'],
+            'huge mask'           => ['198.51.100.0/99999999999999999999'],
+        ];
+    }
+
+    public function testValidMasksStillWorkAfterStrictValidation(): void
+    {
+        self::assertTrue(IpMatcher::matches('203.0.113.99', '0.0.0.0/0'));
+        self::assertTrue(IpMatcher::matches('203.0.113.99', '203.0.113.99/32'));
+        self::assertFalse(IpMatcher::matches('203.0.113.98', '203.0.113.99/32'));
+        self::assertTrue(IpMatcher::matches('2001:db8::5', '2001:db8::/32'));
+    }
 }

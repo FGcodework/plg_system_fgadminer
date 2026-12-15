@@ -7,6 +7,22 @@ Entries marked **Security** are the ones worth reading before upgrading from an
 older release. Most of the security findings in 2.8.x–2.9.x came from a
 third-party review.
 
+## 3.0.2
+- **Security (high, configuration-dependent): strict CIDR mask validation.**
+  `IpMatcher::matches()` cast the part after `/` with `(int)`, so malformed
+  entries such as `198.51.100.10/0garbage`, `198.51.100.10/` or
+  `198.51.100.10/0/24` became mask `0` and matched **every** address of that
+  family (fail-open). This affected the IP allowlist and, worse, *Trusted
+  proxies* — where combined with the `X-Forwarded-For` issue fixed in 3.0.1 a
+  typo in that list could let anyone spoof their IP. The mask must now
+  consist of digits only (`ctype_digit()`), otherwise the entry never
+  matches; the existing range check (0–32 / 0–128) is unchanged.
+  Checked with the reviewer's examples plus negative, signed, decimal, hex,
+  space-prefixed and oversized masks (all rejected); valid `/0`, `/24`,
+  `/32` and IPv6 masks still work. Tests added to `IpMatcherTest`.
+  A malformed entry is silently ignored (matches nothing), so a typo in the
+  allowlist now locks you out instead of letting everyone in.
+
 ## 3.0.1
 - **Security (high, conditional): fix `X-Forwarded-For` handling behind a
   reverse proxy** (found by an external review). The plugin took the

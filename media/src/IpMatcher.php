@@ -37,6 +37,15 @@ class IpMatcher
         }
 
         [$subnet, $maskBitsRaw] = explode('/', $entry, 2);
+
+        // The mask must consist of digits only. A bare (int) cast would turn
+        // "0garbage", "" or "0/24" into 0, and "/0" matches every address
+        // of that family — a malformed entry must never widen the match
+        // (fail closed), least of all in the trusted-proxies list.
+        if (!ctype_digit($maskBitsRaw)) {
+            return false;
+        }
+
         $maskBits = (int) $maskBitsRaw;
 
         $ipBin     = @inet_pton($ip);
