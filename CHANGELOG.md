@@ -7,6 +7,37 @@ Entries marked **Security** are the ones worth reading before upgrading from an
 older release. Most of the security findings in 2.8.x–2.9.x came from a
 third-party review.
 
+## 3.0.7
+Follow-ups from the same external review.
+- **Audit entries now really happen about once per hour of use.** The
+  access audit is written only on a full verification, and the fast-path
+  token was renewed on every request, so continuous work could skip it
+  indefinitely — how often it ran depended on Joomla's Session Lifetime
+  (the 2.9.8 entry's "once per active 5-minute window" was inaccurate).
+  The token now carries the time of the last full verification
+  (`userId|issuedAt|sessionId|startedAt|hmac`) and expires 3600 s after it,
+  however often it was renewed, which forces a full verification — and with
+  it the technical log line and, throttled to 55 minutes, the Action Log
+  entry — at least hourly. This also gives the sliding window the upper bound
+  that 2.10.2 noted it lacked. Tokens from older versions are simply not
+  accepted once (one extra full verification after the update).
+  Tested `SessionToken::validate()` on fresh, renewed (3599 s / 3601 s since
+  start), expired-window, tampered-`startedAt`, wrong-secret, old-format and
+  garbage cookies, and that renewal carries `startedAt` over; not run live.
+- **Query timeout is now a whole number of seconds** (`int`, 1–600), matching
+  the settings field; empty, zero, negative or non-numeric values keep
+  Adminer's default, values above 600 are capped at 600 (previously any
+  positive float was accepted).
+- Fixed the `IpMatcher` comment, which claimed that `::ffff:192.0.2.1` and
+  `192.0.2.1` match; the code (and the changelog) treat them as different
+  addresses.
+- **Not changed, documented in `SessionToken`:** the "Secure" cookie flag still
+  honors `X-Forwarded-Proto` without the trusted-proxies list. The header only
+  affects the requester's own cookie; a forged value can at most make it
+  Secure over plain HTTP, so the fast path is not used — it cannot weaken
+  anything, while requiring a trusted proxy would drop the flag for sites
+  behind a TLS-terminating proxy without that setting.
+
 ## 3.0.6
 - **Security (low/medium, manual ACL fallback only): fail closed on deep or
   cyclic group trees.** `AclEvaluator::isSuperUser()` stopped walking the

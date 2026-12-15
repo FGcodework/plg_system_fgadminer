@@ -57,6 +57,19 @@ class SessionToken
 {
     private const COOKIE_NAME  = 'fgadminer_token';
     private const TTL_SECONDS  = 300; // 5 minutes, sliding window (renewed on every valid use)
+
+    /**
+     * Absolute upper bound for the whole chain of renewals, counted from the
+     * moment of the last FULL verification (startedAt). Without it the
+     * sliding window could be renewed forever by continuous use, and the
+     * heavy path — which is where the access audit is written
+     * (AuditLogger::logAccess()) — might never run again. After this age the
+     * request goes through the full verification once more. Deliberately a
+     * little longer than AuditLogger::ACTIONLOG_INTERVAL_SECONDS, so that
+     * every such re-verification of a long session is also past the Action
+     * Log throttle.
+     */
+    private const MAX_AGE_SECONDS = 3600;
     private const HMAC_CONTEXT = 'fgadminer-authtoken';
 
     /**
@@ -64,17 +77,18 @@ class SessionToken
      * (sliding window — call it also after a successful validation on the
      * "fast" path, not just after the heavy verification).
      */
-    public static function issue(int $userId, string $sessionId, string $secret): void
+    public static function issue(int $userId, string $sessionId, string $secret, ?int $startedAt = null): void
     {
-        $issuedAt = time();
-        $hmac     = self::computeHmac($userId, $issuedAt, $sessionId, $secret);
-        $value    = $userId . '|' . $issuedAt . '|' . $sessionId . '|' . $hmac;
+        $issuedAt  = time();
+        $startedAt = $startedAt ?? $issuedAt; // null = this is a fresh full verification
+        $hmac      = self::computeHmac($userId, $issuedAt, $sessionId, $startedAt, $secret);
+        $value     = $userId . '|' . $issuedAt . '|' . $sessionId . '|' . $startedAt . '|' . $hmac;
 
         self::setTokenCookie($value, $issuedAt + self::TTL_SECONDS);
     }
 
     /**
-     * @return array{userId: int, sessionId: string}|null Null if the token
+     * @return array{userId: int, sessionId: string, startedAt: int}|null Null if the token
      *         is missing, expired, or corrupted/mismatching.
      */
     public static function validate(string $secret): ?array
@@ -85,32 +99,42 @@ class SessionToken
             return null;
         }
 
-        $parts = explode('|', $raw, 4);
+        $parts = explode('|', $raw, 5);
 
-        if (count($parts) !== 4) {
+        if (count($parts) !== 5) {
             return null;
         }
 
-        [$userIdRaw, $issuedAtRaw, $sessionId, $hmac] = $parts;
+        [$userIdRaw, $issuedAtRaw, $sessionId, $startedAtRaw, $hmac] = $parts;
 
-        if (!ctype_digit($userIdRaw) || !ctype_digit($issuedAtRaw) || $sessionId === '') {
+        if (
+            !ctype_digit($userIdRaw) || !ctype_digit($issuedAtRaw)
+            || !ctype_digit($startedAtRaw) || $sessionId === ''
+        ) {
             return null;
         }
 
-        $userId   = (int) $userIdRaw;
-        $issuedAt = (int) $issuedAtRaw;
+        $userId    = (int) $userIdRaw;
+        $issuedAt  = (int) $issuedAtRaw;
+        $startedAt = (int) $startedAtRaw;
+        $now       = time();
 
-        if ($userId <= 0 || (time() - $issuedAt) > self::TTL_SECONDS) {
+        if (
+            $userId <= 0
+            || ($now - $issuedAt) > self::TTL_SECONDS
+            || ($now - $startedAt) > self::MAX_AGE_SECONDS
+            || $startedAt > $issuedAt
+        ) {
             return null;
         }
 
-        $expected = self::computeHmac($userId, $issuedAt, $sessionId, $secret);
+        $expected = self::computeHmac($userId, $issuedAt, $sessionId, $startedAt, $secret);
 
         if (!hash_equals($expected, $hmac)) {
             return null;
         }
 
-        return ['userId' => $userId, 'sessionId' => $sessionId];
+        return ['userId' => $userId, 'sessionId' => $sessionId, 'startedAt' => $startedAt];
     }
 
     public static function clear(): void
@@ -119,9 +143,13 @@ class SessionToken
         unset($_COOKIE[self::COOKIE_NAME]);
     }
 
-    private static function computeHmac(int $userId, int $issuedAt, string $sessionId, string $secret): string
+    private static function computeHmac(int $userId, int $issuedAt, string $sessionId, int $startedAt, string $secret): string
     {
-        return hash_hmac('sha256', $userId . '|' . $issuedAt . '|' . $sessionId, $secret . '|' . self::HMAC_CONTEXT);
+        return hash_hmac(
+            'sha256',
+            $userId . '|' . $issuedAt . '|' . $sessionId . '|' . $startedAt,
+            $secret . '|' . self::HMAC_CONTEXT
+        );
     }
 
     private static function setTokenCookie(string $value, int $expires): void
@@ -130,6 +158,14 @@ class SessionToken
             return;
         }
 
+        // X-Forwarded-Proto is deliberately NOT tied to the trusted-proxies
+        // setting here. It only decides the "Secure" flag of the requester's
+        // OWN cookie: a forged header can at worst make the cookie Secure on
+        // a plain-HTTP request, in which case the browser never sends it
+        // back and the fast path simply is not used — it cannot weaken
+        // anything. Requiring a trusted proxy would instead drop the flag
+        // for every site behind a TLS-terminating proxy that has not
+        // configured the proxy settings.
         $isHttps = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off')
             || (isset($_SERVER['HTTP_X_FORWARDED_PROTO']) && $_SERVER['HTTP_X_FORWARDED_PROTO'] === 'https');
 

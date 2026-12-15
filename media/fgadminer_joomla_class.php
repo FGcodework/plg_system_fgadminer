@@ -18,12 +18,12 @@ defined('_JEXEC') or die;
 class AdminerJoomla extends \Adminer\Adminer
 {
     private object $cfg;
-    private ?float $queryTimeoutSeconds;
+    private ?int $queryTimeoutSeconds;
     private string $driverKey;
     private string $normalizedHost;
 
     /**
-     * @param float|null $queryTimeoutSeconds Optional SQL query timeout
+     * @param int|null   $queryTimeoutSeconds Optional SQL query timeout
      *                                        from the plugin settings. Null =
      *                                        keep Adminer's own default
      *                                        (queryTimeout() returns 2).
@@ -41,7 +41,7 @@ class AdminerJoomla extends \Adminer\Adminer
      *                                        (handles a bare unix socket
      *                                        path without a "host:" prefix).
      */
-    public function __construct(?float $queryTimeoutSeconds = null, string $driverKey = 'server', string $normalizedHost = '')
+    public function __construct(?int $queryTimeoutSeconds = null, string $driverKey = 'server', string $normalizedHost = '')
     {
         global $config;
         $this->cfg = $config;

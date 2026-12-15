@@ -203,8 +203,9 @@ class Authenticator
             // Sliding window — extend the token's validity (the same
             // session_id) on every successful use, so that active database
             // browsing does not fall onto the heavy path in the middle of
-            // the work.
-            SessionToken::issue($this->userId, $sessionId, (string) $this->config->secret);
+            // the work. The original startedAt is carried over, so the whole
+            // chain still ends after SessionToken::MAX_AGE_SECONDS.
+            SessionToken::issue($this->userId, $sessionId, (string) $this->config->secret, $tokenData['startedAt']);
 
             return true;
         } catch (\Throwable $e) {

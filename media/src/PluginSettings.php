@@ -149,20 +149,22 @@ class PluginSettings
     }
 
     /**
-     * SQL query timeout in seconds. An empty/zero setting leaves Adminer's
-     * own default (queryTimeout() returns 2) untouched.
+     * SQL query timeout in whole seconds, 1–600 (the range of the settings
+     * field, enforced here as well). An empty, zero, negative or non-numeric
+     * setting leaves Adminer's own default (queryTimeout() returns 2)
+     * untouched; a value above 600 is capped at 600.
      */
-    public function getQueryTimeoutSeconds(): ?float
+    public function getQueryTimeoutSeconds(): ?int
     {
         $raw = trim((string) $this->getParam('query_timeout', ''));
 
-        if ($raw === '') {
+        if ($raw === '' || !is_numeric($raw)) {
             return null;
         }
 
-        $value = (float) $raw;
+        $value = (int) $raw;
 
-        return $value > 0 ? $value : null;
+        return $value >= 1 ? min($value, 600) : null;
     }
 
     private function parseAllowlist(string $raw): array

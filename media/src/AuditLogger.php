@@ -28,9 +28,15 @@ class AuditLogger
     /**
      * How often a summary entry may be written to the native Joomla
      * Action Log for the same Joomla session — previously "once per
-     * session" (regardless of its length), now once per this period.
+     * session" (regardless of its length), now about once per hour.
+     *
+     * logAccess() only runs on a FULL verification (not on the fast path),
+     * and SessionToken forces one at least every MAX_AGE_SECONDS (3600) of
+     * continuous use. The interval is 5 minutes shorter than that on purpose:
+     * the forced re-verification then always lands past the throttle, so a
+     * long session gets one entry per hour instead of every second hour.
      */
-    private const ACTIONLOG_INTERVAL_SECONDS = 3600; // 1 hour
+    private const ACTIONLOG_INTERVAL_SECONDS = 3300; // 55 minutes
 
     public function __construct(DatabaseInterface $db)
     {

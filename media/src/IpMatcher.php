@@ -19,9 +19,14 @@ class IpMatcher
      *
      * The exact match goes through inet_pton() on BOTH sides, not a direct
      * string comparison — different textual forms of the same address
-     * (e.g. "::1" vs "0:0:0:0:0:0:0:1", or "::ffff:192.0.2.1" vs
-     * "192.0.2.1") would otherwise not match, even though they are the
-     * same address.
+     * (e.g. "::1" vs "0:0:0:0:0:0:0:1") would otherwise not match, even
+     * though they are the same address.
+     *
+     * An IPv4-mapped IPv6 address ("::ffff:192.0.2.1") and the plain IPv4
+     * address ("192.0.2.1") are deliberately treated as DIFFERENT: they
+     * have different binary lengths (16 vs 4 bytes), and an allowlist or
+     * trusted-proxy entry of one family never matches an address of the
+     * other. (Covered by IpMatcherTest.)
      */
     public static function matches(string $ip, string $entry): bool
     {

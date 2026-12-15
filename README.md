@@ -45,7 +45,7 @@ Adminer* plugin by mediahof.
   cannot be used as a privilege oracle. The real reason goes to the audit log.
 - **Access audit** — a technical log (`logs/fgadminer_access.php`: user, IP,
   user agent, denials) plus a summary entry in Joomla's native *User Actions
-  Log* (at most once per hour per session).
+  Log* (about once per hour of use).
 - **Embedding done safely** — the page is shown in an iframe; instead of
   weakening existing security headers, the plugin only *adds*
   `Content-Security-Policy: frame-ancestors 'self'`.

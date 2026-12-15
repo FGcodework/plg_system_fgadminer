@@ -149,9 +149,11 @@ if (!$auth->isSuperUser()) {
 // the same identity was recently fully verified and already logged — there
 // is no need to write an identical line on EVERY request (Adminer is
 // SPA-like, one database browsing session = dozens of requests). Writes to
-// logs/fgadminer_access.php therefore naturally happen roughly once per
-// active sliding window, not once per click — without any separate, new
-// dedup logic on top.
+// logs/fgadminer_access.php therefore happen once per full verification —
+// at the latest after SessionToken::MAX_AGE_SECONDS (1 hour) of continuous
+// use, sooner after an idle gap of more than 5 minutes or when the Joomla
+// session lifetime lapses — not once per click, without any separate dedup
+// logic on top.
 if (!$auth->usedFastPath()) {
     $auditLogger->logAccess(
         $auth->getUserId(),
