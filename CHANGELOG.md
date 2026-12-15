@@ -7,6 +7,11 @@ Entries marked **Security** are the ones worth reading before upgrading from an
 older release. Most of the security findings in 2.8.x–2.9.x came from a
 third-party review.
 
+## 3.0.8
+- The Quick Icons button on the Home Dashboard and the page title of the
+  Adminer view are now labelled "FG Adminer" (was "Adminer"), in line with
+  the FG plugin series.
+
 ## 3.0.7
 Follow-ups from the same external review.
 - **Audit entries now really happen about once per hour of use.** The

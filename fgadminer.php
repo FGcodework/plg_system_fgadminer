@@ -61,7 +61,7 @@ class PlgSystemFgadminer extends CMSPlugin implements SubscriberInterface
         $app = Factory::getApplication();
         $doc = $app->getDocument();
 
-        ToolbarHelper::title(Text::_('Adminer'), 'database');
+        ToolbarHelper::title(Text::_('FG Adminer'), 'database');
 
         $doc->setBuffer('', 'modules', 'submenu');
 
@@ -271,7 +271,7 @@ class PlgSystemFgadminer extends CMSPlugin implements SubscriberInterface
             'link'   => 'index.php?option=com_admin&view=sysinfo&fgadminer=true',
             'image'  => 'icon-database',
             'icon'   => 'icon-database',
-            'text'   => Text::_('Adminer'),
+            'text'   => Text::_('FG Adminer'),
             'id'     => 'plg_system_fgadminer',
             'access' => [
                 'core.manage',
