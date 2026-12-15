@@ -1,0 +1,107 @@
+# Release workflow for plg_system_fgadminer.
+#
+# Trigger: pushing a tag named vX.Y.Z (e.g. v3.0.9).
+#
+# What it does:
+#   1. checks that the tag matches <version> in fgadminer.xml and that
+#      CHANGELOG.md has a section for it,
+#   2. builds the install ZIP with tools/build-release.py and computes its
+#      SHA-256,
+#   3. creates the GitHub Release (notes = the CHANGELOG section) and attaches
+#      plg_system_fgadminer_vX.Y.Z.zip (an existing release is re-used and the
+#      asset replaced),
+#   4. updates version, download URL and <sha256> in updates.xml on master and
+#      pushes it - only after the release asset exists, so the Joomla update
+#      server never points at a missing file.
+#
+# The CI workflow (tests, PHPCS, PHPStan) runs separately on the same push;
+# this workflow does not wait for it.
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    env:
+      TAG: ${{ github.ref_name }}
+      GH_TOKEN: ${{ github.token }}
+
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+
+      - name: Check tag, manifest version and changelog
+        run: |
+          VERSION="${TAG#v}"
+          MANIFEST=$(sed -n 's:.*<version>\(.*\)</version>.*:\1:p' fgadminer.xml | head -n1)
+          if ! [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::Tag '$TAG' is not in the form vX.Y.Z"; exit 1
+          fi
+          if [ "$VERSION" != "$MANIFEST" ]; then
+            echo "::error::Tag $TAG does not match <version> $MANIFEST in fgadminer.xml"; exit 1
+          fi
+          if ! grep -q "^## ${VERSION}\$" CHANGELOG.md; then
+            echo "::error::CHANGELOG.md has no '## ${VERSION}' section"; exit 1
+          fi
+          echo "VERSION=$VERSION" >> "$GITHUB_ENV"
+
+      - name: Build install ZIP
+        run: |
+          python3 tools/build-release.py dist | tee build.log
+          read -r ZIP_PATH ZIP_SHA < build.log
+          echo "ZIP_PATH=$ZIP_PATH" >> "$GITHUB_ENV"
+          echo "ZIP_SHA=$ZIP_SHA" >> "$GITHUB_ENV"
+          unzip -l "$ZIP_PATH" | tail -n 1
+
+      - name: Extract release notes from CHANGELOG
+        run: |
+          awk -v v="## ${VERSION}" '
+            $0 == v { on = 1; next }
+            on && /^## / { exit }
+            on { print }
+          ' CHANGELOG.md > release-notes.md
+          echo "SHA-256: \`${ZIP_SHA}\`" >> release-notes.md
+          cat release-notes.md
+
+      - name: Create GitHub Release and attach ZIP
+        run: |
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" "$ZIP_PATH" --clobber
+          else
+            gh release create "$TAG" "$ZIP_PATH" \
+              --title "$TAG" --notes-file release-notes.md --verify-tag
+          fi
+
+      - name: Update updates.xml on master
+        run: |
+          git fetch origin master
+          git checkout -B master origin/master
+          python3 - <<'PY'
+          import os, re
+          v, sha = os.environ['VERSION'], os.environ['ZIP_SHA']
+          url = ('https://github.com/%s/releases/download/v%s/plg_system_fgadminer_v%s.zip'
+                 % (os.environ['GITHUB_REPOSITORY'], v, v))
+          s = open('updates.xml', encoding='utf-8').read()
+          s, n1 = re.subn(r'<version>[^<]*</version>', '<version>%s</version>' % v, s, count=1)
+          s, n2 = re.subn(r'(<downloadurl[^>]*>)[^<]*(</downloadurl>)', lambda m: m.group(1) + url + m.group(2), s, count=1)
+          s, n3 = re.subn(r'<sha256>[^<]*</sha256>', '<sha256>%s</sha256>' % sha, s, count=1)
+          assert (n1, n2, n3) == (1, 1, 1), (n1, n2, n3)
+          open('updates.xml', 'w', encoding='utf-8').write(s)
+          PY
+          if git diff --quiet -- updates.xml; then
+            echo "updates.xml already up to date"
+          else
+            git config user.name  "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add updates.xml
+            git commit -m "Update updates.xml for ${TAG}"
+            git push origin HEAD:master
+          fi

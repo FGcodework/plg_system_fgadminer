@@ -7,6 +7,13 @@ Entries marked **Security** are the ones worth reading before upgrading from an
 older release. Most of the security findings in 2.8.x–2.9.x came from a
 third-party review.
 
+## 3.0.10
+- No change to the plugin itself. New release workflow
+  (`.github/workflows/release.yml`) and `tools/build-release.py`: pushing a
+  `vX.Y.Z` tag builds the install ZIP, creates the GitHub Release and updates
+  `updates.xml` (version, download URL, SHA-256). Release steps documented in
+  the README.
+
 ## 3.0.9
 - CI fixes after the first GitHub Actions run (no functional change to the
   plugin): PHPCS now passes cleanly — one blank line after the `<?php` tag in
