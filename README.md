@@ -334,9 +334,10 @@ What has actually been verified, and what has not:
   plugin classes). MS SQL Server is mapped but untested.
 - The `localhost:/path/to/socket` host form is verified against Adminer's
   parser only, not against a live MySQL socket.
-- The PHPUnit/PHPCS/PHPStan setup and the GitHub Actions workflow were
-  written without being able to run them in the original development
-  environment; the first CI run on GitHub is their first real run.
+- PHPCS and PHPStan were run locally against the exact configuration
+  (phpcs 3.13, PHPStan 1.12); PHPUnit runs in the GitHub Actions workflow.
+  Live behaviour of the security fixes on a real Joomla site is covered by
+  the unit tests and test harnesses, not by an automated integration test.
 
 ## Support this project
 

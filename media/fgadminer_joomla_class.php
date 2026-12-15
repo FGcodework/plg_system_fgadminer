@@ -1,4 +1,5 @@
 <?php
+
 /**
  * Joomla integration for Adminer 5.x/6.x.
  *
@@ -41,8 +42,11 @@ class AdminerJoomla extends \Adminer\Adminer
      *                                        (handles a bare unix socket
      *                                        path without a "host:" prefix).
      */
-    public function __construct(?int $queryTimeoutSeconds = null, string $driverKey = 'server', string $normalizedHost = '')
-    {
+    public function __construct(
+        ?int $queryTimeoutSeconds = null,
+        string $driverKey = 'server',
+        string $normalizedHost = ''
+    ) {
         global $config;
         $this->cfg = $config;
         $this->queryTimeoutSeconds = $queryTimeoutSeconds;

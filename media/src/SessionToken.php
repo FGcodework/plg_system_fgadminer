@@ -1,4 +1,5 @@
 <?php
+
 /**
  * @license GNU/GPLv3
  *
@@ -143,8 +144,13 @@ class SessionToken
         unset($_COOKIE[self::COOKIE_NAME]);
     }
 
-    private static function computeHmac(int $userId, int $issuedAt, string $sessionId, int $startedAt, string $secret): string
-    {
+    private static function computeHmac(
+        int $userId,
+        int $issuedAt,
+        string $sessionId,
+        int $startedAt,
+        string $secret
+    ): string {
         return hash_hmac(
             'sha256',
             $userId . '|' . $issuedAt . '|' . $sessionId . '|' . $startedAt,

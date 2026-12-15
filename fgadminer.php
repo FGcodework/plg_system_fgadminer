@@ -1,4 +1,5 @@
 <?php
+
 /**
  * @author     mediahof, Kiel-Germany
  * @link       http://www.mediahof.de
@@ -29,6 +30,9 @@ use Joomla\Module\Quickicon\Administrator\Event\QuickIconsEvent;
 
 class PlgSystemFgadminer extends CMSPlugin implements SubscriberInterface
 {
+    /**
+     * @return array<string, string>
+     */
     public static function getSubscribedEvents(): array
     {
         return [

@@ -10,3 +10,27 @@ parameters:
         - media/adminer.php
     bootstrapFiles:
         - phpstan-bootstrap.php
+    scanFiles:
+        - phpstan-stubs.php
+    ignoreErrors:
+        # Joomla CMS / Joomla Framework are runtime dependencies of the host
+        # site and are not installed in CI (phpstan-stubs.php only declares the
+        # base types PHPStan refuses to ignore). Only symbols from those
+        # namespaces (and the runtime-only Adminer classes) are ignored - an
+        # unknown class from this plugin's own namespace is still reported.
+        -
+            identifier: class.notFound
+            message: '#(Joomla\\|Adminer\\|\bAdminerJoomla\b)#'
+        # AdminerJoomla overrides methods of Adminer\Adminer, which is only
+        # defined at runtime inside adminer.php. The override signatures must
+        # stay compatible with the upstream ones, so they are intentionally
+        # left untyped.
+        -
+            identifier: missingType.return
+            path: media/fgadminer_joomla_class.php
+        -
+            identifier: missingType.parameter
+            path: media/fgadminer_joomla_class.php
+        -
+            identifier: missingType.iterableValue
+            path: media/fgadminer_joomla_class.php

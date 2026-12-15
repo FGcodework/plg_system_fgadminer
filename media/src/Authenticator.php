@@ -1,4 +1,5 @@
 <?php
+
 /**
  * @license GNU/GPLv3
  *
@@ -546,7 +547,6 @@ class Authenticator
             // The pure evaluation logic (no DB/IO) is separated into
             // AclEvaluator — directly unit-testable, see tests/.
             return AclEvaluator::isSuperUser($userGroupIds, $parentOf, $coreAdminRules);
-
         } catch (\Throwable $e) {
             return false;
         }

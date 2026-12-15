@@ -1,12 +1,8 @@
 # CI for plg_system_fgadminer.
 #
-# NOTE: this workflow had not been run live during development — the
-# environment in which this package was assembled has no access to
-# Packagist/getcomposer.org (only GitHub, PyPI, npm, crates.io), so
-# `composer install` could not really be verified there. The syntax is
-# standard/validated (composer.json/phpunit.xml.dist/phpcs.xml.dist/
-# phpstan.neon.dist are valid files), but the actual run has to be
-# verified after the first push to the repository.
+# Steps: PHP syntax check, PHPUnit, PHPCS (PSR-12), PHPStan (level 6) on
+# PHP 8.1 / 8.2 / 8.3. PHPStan does not have Joomla/Adminer available, so
+# phpstan-stubs.php declares the few base types it needs (see phpstan.neon.dist).
 name: CI
 
 on:
@@ -21,7 +17,7 @@ jobs:
         php-version: ['8.1', '8.2', '8.3']
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
       - name: Setup PHP
         uses: shivammathur/setup-php@v2
@@ -44,4 +40,4 @@ jobs:
         run: vendor/bin/phpcs
 
       - name: PHPStan (level 6)
-        run: vendor/bin/phpstan analyse --no-progress
+        run: vendor/bin/phpstan analyse --no-progress --memory-limit=1G

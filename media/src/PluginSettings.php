@@ -1,4 +1,5 @@
 <?php
+
 /**
  * @license GNU/GPLv3
  *
@@ -26,6 +27,7 @@ class PluginSettings
     ];
 
     private DatabaseInterface $db;
+    /** @var array<string, mixed>|null */
     private ?array $params  = null;
     private ?bool $enabled  = null;
     private ?string $resolvedClientIp = null;
@@ -167,6 +169,9 @@ class PluginSettings
         return $value >= 1 ? min($value, 600) : null;
     }
 
+    /**
+     * @return list<string>
+     */
     private function parseAllowlist(string $raw): array
     {
         $lines = preg_split('/[\r\n]+/', $raw) ?: [];
@@ -184,6 +189,10 @@ class PluginSettings
     }
 
 
+    /**
+     * @param mixed $default
+     * @return mixed
+     */
     private function getParam(string $key, $default = null)
     {
         $params = $this->loadParams();
@@ -191,6 +200,9 @@ class PluginSettings
         return array_key_exists($key, $params) ? $params[$key] : $default;
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     private function loadParams(): array
     {
         if ($this->params !== null) {

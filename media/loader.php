@@ -1,4 +1,5 @@
 <?php
+
 /**
  * @author     mediahof / J6 port
  * @license    GNU/GPLv3
@@ -138,7 +139,11 @@ if ($auth->getUserId() === null) {
 }
 
 if (!$auth->isSuperUser()) {
-    $auditLogger->logAuthDenied($auth->isBlockedUser() ? 'user_blocked' : 'not_superuser', $clientIp, $auth->getUserId());
+    $auditLogger->logAuthDenied(
+        $auth->isBlockedUser() ? 'user_blocked' : 'not_superuser',
+        $clientIp,
+        $auth->getUserId()
+    );
     http_response_code(403);
     header('Content-Type: text/plain; charset=utf-8');
     exit('Access denied.');
@@ -206,6 +211,9 @@ AdminerDriverResolver::applyDriverSelector($_GET, $adminerDriverKey, $adminerHos
 // through global — adminer_object() has to remain a plain function
 // (Adminer's own contract), not a closure, so it has no automatic access
 // to variables from the surrounding scope.
+/**
+ * @return object The Adminer customization instance (AdminerJoomla).
+ */
 function adminer_object()
 {
     global $settings, $adminerDriverKey, $adminerHost;

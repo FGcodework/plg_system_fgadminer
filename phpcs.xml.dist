@@ -22,4 +22,20 @@
     <exclude-pattern>media/adminer.php</exclude-pattern>
 
     <rule ref="PSR12"/>
+
+    <!-- Joomla convention: every file guards itself with
+         `defined('_JEXEC') or die;` right after the header. That is a
+         deliberate side effect, so the "declare symbols OR cause side
+         effects" sniff does not apply to this code base. -->
+    <rule ref="PSR1.Files.SideEffects.FoundWithSymbols">
+        <severity>0</severity>
+    </rule>
+
+    <!-- The Joomla plugin class and the Adminer customization class are
+         loaded by name from the global namespace (Joomla's plugin loader,
+         Adminer's adminer_object()), so they cannot be namespaced. -->
+    <rule ref="PSR1.Classes.ClassDeclaration.MissingNamespace">
+        <exclude-pattern>fgadminer.php</exclude-pattern>
+        <exclude-pattern>media/fgadminer_joomla_class.php</exclude-pattern>
+    </rule>
 </ruleset>

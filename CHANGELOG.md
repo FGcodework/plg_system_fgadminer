@@ -7,6 +7,21 @@ Entries marked **Security** are the ones worth reading before upgrading from an
 older release. Most of the security findings in 2.8.x–2.9.x came from a
 third-party review.
 
+## 3.0.9
+- CI fixes after the first GitHub Actions run (no functional change to the
+  plugin): PHPCS now passes cleanly — one blank line after the `<?php` tag in
+  every file (PSR-12), three over-long lines wrapped, a stray blank line
+  removed in `Authenticator.php`. `phpcs.xml.dist` exempts the Joomla
+  `defined('_JEXEC') or die;` guard (side-effects sniff) and the two
+  non-namespaced classes that Joomla/Adminer load by name.
+- PHPStan (level 6) now runs without Joomla/Adminer installed:
+  new `phpstan-stubs.php` declares the few base types, `phpstan.neon.dist`
+  ignores only unknown symbols from the Joomla/Adminer namespaces; added
+  missing docblock types in `PluginSettings`, `getSubscribedEvents()` and
+  `adminer_object()`.
+- Workflow: `actions/checkout@v5` (Node.js 20 deprecation), PHPStan memory limit.
+- README: logo in the header (`assets/`).
+
 ## 3.0.8
 - The Quick Icons button on the Home Dashboard and the page title of the
   Adminer view are now labelled "FG Adminer" (was "Adminer"), in line with
