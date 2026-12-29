@@ -54,8 +54,8 @@ class AdminerJoomla extends \Adminer\Adminer
         $this->normalizedHost = $normalizedHost !== '' ? $normalizedHost : (string) $config->host;
 
         // NOT the real password. Verified directly in the source of
-        // Adminer 6.0.0 and again in 6.3.2 (end-to-end against a real
-        // PostgreSQL): the actual DB connect() calls adminer()->credentials()
+        // Adminer 6.0.0 and again in 6.3.4 (end-to-end against a real
+        // MariaDB and PostgreSQL): the actual DB connect() calls adminer()->credentials()
         // (our method below, which reads the password directly from
         // JConfig) — in this branch $_SESSION['pwds'] is consumed solely
         // through is_string(get_password()) as an "is this session logged

@@ -8,7 +8,7 @@
   <img src="https://img.shields.io/github/v/tag/FGcodework/plg_system_fgadminer?label=version&color=ff6b4a" alt="Version">
   <img src="https://img.shields.io/badge/Joomla-6-1a6877?logo=joomla&logoColor=white&color=blue" alt="Joomla 6">
   <img src="https://img.shields.io/badge/PHP-8.1+-777bb4?logo=php&logoColor=white&color=purple" alt="PHP 8.1+">
-  <img src="https://img.shields.io/badge/Adminer-6.3.2-34567c" alt="Adminer 6.3.2">
+  <img src="https://img.shields.io/badge/Adminer-6.3.4-34567c" alt="Adminer 6.3.4">
   <img src="https://img.shields.io/badge/license-GPL--3.0-green" alt="License">
   <img src="https://img.shields.io/github/downloads/FGcodework/plg_system_fgadminer/total?color=brown" alt="Downloads">
   <a href="https://ko-fi.com/FGcodework"><img src="https://img.shields.io/badge/support-Ko--fi-F16061.svg?logo=ko-fi&logoColor=white" alt="Support on Ko-fi"></a>
@@ -233,11 +233,11 @@ server.
 
 ## Updating the bundled Adminer
 
-**Currently bundled: Adminer 6.3.2.** SHA-256 of `media/adminer.php` after the
+**Currently bundled: Adminer 6.3.4.** SHA-256 of `media/adminer.php` after the
 `_JEXEC` guard was added (see below):
 
 ```
-26b8e1e27ffc440f265678166b62c3e845905cf220637da06119205a52d3dc5b
+cc37185afd5619d346580bfcaa04df37e5d5aeb0cfcdc98f4261dcab9457c054
 ```
 
 Recompute it with `sha256sum media/adminer.php` (or
@@ -271,7 +271,7 @@ preserved exactly like this):
 */
 namespace
 Adminer;if(isset($_GET["status"]))$_GET["variables"]=$_GET["status"];...const
-VERSION="6.3.2";error_reporting(24575);...
+VERSION="6.3.4";error_reporting(24575);...
 ```
 
 (The exact content right after `Adminer;` changes between versions — 6.0.x had
@@ -286,7 +286,7 @@ namespace
 Adminer;
 defined('_JEXEC') or die;
 if(isset($_GET["status"]))$_GET["variables"]=$_GET["status"];...const
-VERSION="6.3.2";error_reporting(24575);...
+VERSION="6.3.4";error_reporting(24575);...
 ```
 
 **Important:** the guard must not go before `namespace Adminer;` — PHP
@@ -335,11 +335,14 @@ unit-tested; they were verified by hand on real sites.
 What has actually been verified, and what has not:
 
 - Used on live Joomla 6.1.x sites with MySQL/MariaDB.
-- The single sign-on flow of the bundled Adminer 6.3.2 was also run
-  end-to-end against a PostgreSQL 16 server (outside Joomla, with the real
-  plugin classes). MS SQL Server is mapped but untested.
-- The `localhost:/path/to/socket` host form is verified against Adminer's
-  parser only, not against a live MySQL socket.
+- The single sign-on flow of the bundled Adminer 6.3.4 was also run
+  end-to-end against MariaDB 10.11 (TCP and the `localhost:/path/to/socket`
+  host form) and PostgreSQL 16, outside Joomla with the real plugin classes.
+  MS SQL Server is mapped but untested.
+- Known issue on PostgreSQL: the page the plugin opens first
+  (`loader.php` without parameters) redirects to itself in a loop, because
+  Adminer expects `db=` in the URL to add the schema. MySQL/MariaDB is not
+  affected.
 - PHPCS and PHPStan were run locally against the exact configuration
   (phpcs 3.13, PHPStan 1.12); PHPUnit runs in the GitHub Actions workflow.
   Live behaviour of the security fixes on a real Joomla site is covered by

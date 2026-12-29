@@ -7,6 +7,23 @@ Entries marked **Security** are the ones worth reading before upgrading from an
 older release. Most of the security findings in 2.8.x–2.9.x came from a
 third-party review.
 
+## 3.0.13
+- **Security: bundled Adminer updated 6.3.2 → 6.3.4**, re-patched with the
+  `_JEXEC` guard. SHA-256 of the patched file:
+  `cc37185afd5619d346580bfcaa04df37e5d5aeb0cfcdc98f4261dcab9457c054`.
+  Upstream security fixes included:
+  - GHSA-g58q-jvwr-x3pg (MySQL/MariaDB): text stored in a table row could run
+    as SQL when a dump was imported. **This affected the plugin.**
+  - GHSA-g5w4-6gc3-67v9: a crafted link could sort by any SQL function.
+    **This affected the plugin** (for a logged-in Super User).
+  - GHSA-ppcf-545x-q33p (critical, code execution before login via PDO
+    PostgreSQL): the attack needs a visitor-supplied database name, which the
+    plugin always overrides with Joomla's own configuration, behind the
+    Super User check.
+- Overridden `AdminerJoomla` method signatures checked against 6.3.4; no code
+  change needed.
+- README: documented a known redirect loop on PostgreSQL sites (not new).
+
 ## 3.0.12
 - Query timeout setting is validated strictly: only a plain whole number of
   seconds counts (1–600, larger values capped). A decimal such as `1.9`, a
