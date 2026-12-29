@@ -64,6 +64,42 @@ class AdminerDriverResolver
     }
 
     /**
+     * PostgreSQL and MS SQL only: the query string the browser has to be
+     * redirected to before Adminer starts, or null if the request is fine.
+     *
+     * Without "ns" (schema) in the URL Adminer redirects to the same URL with
+     * "&ns=<default schema>" inserted after "&db=<name>". The database comes
+     * from Joomla's configuration, so the URL may lack "&db=" (the iframe
+     * opens loader.php without parameters) - Adminer then has nowhere to
+     * insert the schema and would redirect to the same URL forever.
+     *
+     * @param array<int|string, mixed> $get        $_GET after applyDriverSelector()
+     * @param string                   $requestUri $_SERVER['REQUEST_URI']
+     */
+    public static function missingDatabaseRedirect(
+        array $get,
+        string $requestUri,
+        string $driverKey,
+        string $user,
+        string $database
+    ): ?string {
+        if (
+            !in_array($driverKey, ['pgsql', 'mssql'], true)
+            || $database === ''
+            || isset($get['ns'])
+            || isset($get['file']) // Adminer's own static files
+            || preg_match('~&db=[^&]+~', $requestUri)
+        ) {
+            return null;
+        }
+
+        $first = [$driverKey => $get[$driverKey] ?? '', 'username' => $user, 'db' => $database];
+
+        // "db" must not come first: Adminer looks for it with a leading "&".
+        return http_build_query($first + $get, '', '&', PHP_QUERY_RFC3986);
+    }
+
+    /**
      * @return string|null Adminer driver key, or null if $dbType has no
      *                      verified Adminer equivalent.
      */

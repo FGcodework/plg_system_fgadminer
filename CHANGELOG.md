@@ -7,6 +7,14 @@ Entries marked **Security** are the ones worth reading before upgrading from an
 older release. Most of the security findings in 2.8.x–2.9.x came from a
 third-party review.
 
+## 3.0.14
+- Fixed an endless redirect on PostgreSQL sites: the page the plugin opens
+  first (`loader.php` without parameters) has no `db=` in the URL, so Adminer
+  could not add the schema and redirected to the same URL forever. The loader
+  now redirects once to a complete URL. The same applies to MS SQL Server
+  (same Adminer code, not tested live). MySQL/MariaDB is not affected.
+- Unit tests for the new `AdminerDriverResolver::missingDatabaseRedirect()`.
+
 ## 3.0.13
 - **Security: bundled Adminer updated 6.3.2 → 6.3.4**, re-patched with the
   `_JEXEC` guard. SHA-256 of the patched file:

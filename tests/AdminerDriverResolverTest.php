@@ -104,4 +104,33 @@ final class AdminerDriverResolverTest extends TestCase
             ],
         ];
     }
+
+    /**
+     * @dataProvider missingDatabaseProvider
+     */
+    public function testMissingDatabaseRedirect(array $get, string $uri, string $key, string $db, ?string $expected): void
+    {
+        self::assertSame(
+            $expected,
+            AdminerDriverResolver::missingDatabaseRedirect($get + [$key => 'h:5432'], $uri, $key, 'joe', $db)
+        );
+    }
+
+    public static function missingDatabaseProvider(): array
+    {
+        $target = 'pgsql=h%3A5432&username=joe&db=jdb';
+
+        return [
+            'iframe start page'         => [[], '/loader.php', 'pgsql', 'jdb', $target],
+            'mssql too'                 => [[], '/loader.php', 'mssql', 'jdb', 'mssql=h%3A5432&username=joe&db=jdb'],
+            'mysql has no schemas'      => [[], '/loader.php', 'server', 'jdb', null],
+            'the redirect target is ok' => [['db' => 'jdb'], '/loader.php?' . $target, 'pgsql', 'jdb', null],
+            'schema already present'    => [['ns' => 'public'], '/loader.php?ns=public', 'pgsql', 'jdb', null],
+            'static file'               => [['file' => 'default.css'], '/loader.php?file=default.css', 'pgsql', 'jdb', null],
+            'empty db'                  => [['db' => ''], '/loader.php?pgsql=h&db=', 'pgsql', 'jdb', $target],
+            'db as the first parameter' => [['db' => 'x'], '/loader.php?db=x', 'pgsql', 'jdb', $target],
+            'other parameters are kept' => [['sql' => 'a b'], '/loader.php?sql=a%20b', 'pgsql', 'jdb', $target . '&sql=a%20b'],
+            'no database configured'    => [[], '/loader.php', 'pgsql', '', null],
+        ];
+    }
 }

@@ -339,10 +339,6 @@ What has actually been verified, and what has not:
   end-to-end against MariaDB 10.11 (TCP and the `localhost:/path/to/socket`
   host form) and PostgreSQL 16, outside Joomla with the real plugin classes.
   MS SQL Server is mapped but untested.
-- Known issue on PostgreSQL: the page the plugin opens first
-  (`loader.php` without parameters) redirects to itself in a loop, because
-  Adminer expects `db=` in the URL to add the schema. MySQL/MariaDB is not
-  affected.
 - PHPCS and PHPStan were run locally against the exact configuration
   (phpcs 3.13, PHPStan 1.12); PHPUnit runs in the GitHub Actions workflow.
   Live behaviour of the security fixes on a real Joomla site is covered by

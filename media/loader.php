@@ -205,6 +205,24 @@ $adminerHost = AdminerDriverResolver::normalizeHost((string) $config->host);
 // selector the request itself may carry (e.g. ?pgsql=) before setting ours.
 AdminerDriverResolver::applyDriverSelector($_GET, $adminerDriverKey, $adminerHost);
 
+// PostgreSQL/MS SQL: Adminer needs "&db=" in the URL to add the schema to it,
+// otherwise it redirects to the same URL in a loop.
+if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'GET') {
+    $adminerRedirect = AdminerDriverResolver::missingDatabaseRedirect(
+        $_GET,
+        (string) ($_SERVER['REQUEST_URI'] ?? ''),
+        $adminerDriverKey,
+        (string) $config->user,
+        (string) $config->db
+    );
+
+    if ($adminerRedirect !== null) {
+        header('Cache-Control: no-store');
+        header('Location: ?' . $adminerRedirect, true, 302);
+        exit;
+    }
+}
+
 // Adminer calls adminer_object() from inside adminer.php — at that point
 // the Adminer class already exists, so we can safely load our extending
 // class. $settings/$adminerDriverKey/$adminerHost are made available
